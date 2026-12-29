@@ -11,6 +11,8 @@ const sources = [
   "src/visual-theme.js",
   "src/rarity-overlays.js",
   "src/config.js",
+  "src/deck-rules.js",
+  "src/deck-checker.js",
   "src/event-observer.js",
   "src/animation-player.js",
   "src/match-launcher.js",

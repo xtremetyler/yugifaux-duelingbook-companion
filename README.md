@@ -11,6 +11,7 @@ The current build:
 - adds a manual right-side `TOKENS` macro that lets the player choose a supported source monster and explicitly confirm its Token recipe;
 - plays the embedded recorded Token summon sound when a supported Token reaches the field, synchronized for installed players with **Mute audio** turned off;
 - adds a compact right-side `CHAIN` menu for visible, player-initiated `⛓️ Chain Link 1` through `⛓️ Chain Link 8` chat declarations;
+- adds an optional live Deck Constructor checker for the Dynamic Limeade List and current YugiFaux deckbuilding rules,
 - adds a locally saved 15-rarity Dueling Nexus foil catalog plus No Foil to player-selected cards in the Deck Constructor and their explicitly face-up field copies during duels;
 - adds an opt-in, locally stored Custom DB-compatible macro editor and right-side `MACROS` menu with categories, variables, waits, messages, and an allowlisted set of player-triggered duel functions;
 - extends those functions with Attack/Defense Special Summons from the hand using an interactive zone chooser, a DuelingBook-chosen zone, or an ordered list of preferred zones;
@@ -32,7 +33,7 @@ The current build:
 - resolves Iris's excavation visually by sending three reflected card backs toward the hand, GY, and face-down banishment;
 - stages a psychedelic concert entrance with rising notes, equalizer bars, spotlights, and beat pulses for `Sgt. Pepper's Lonely Hearts Club Band`;
 - includes animation, mute, reduced-motion, diagnostics, and emergency-disable controls;
-- does not read cookies or transmit account, deck, duel, or card-selection data; it loads only its public configuration and static presentation assets from their documented hosts. Token summons require player confirmation and player-selected native zones, while Chain messages use DuelingBook's visible chat input. Opt-in custom macros can inspect the current player's own duel arrays and call DuelingBook's native sender only with fixed, allowlisted actions initiated by the player.
+- does not read cookies or transmit account, deck, duel, or card-selection data; it loads only its public configuration, league registry and static presentation assets from their documented hosts. Token summons require player confirmation and player-selected native zones, while Chain messages use DuelingBook's visible chat input. Opt-in custom macros can inspect the current player's own duel arrays and call DuelingBook's native sender only with fixed, allowlisted actions initiated by the player.
 
 ## Install the proof of concept
 
@@ -61,6 +62,20 @@ Experimental Xyz move example:
 - `Move Xyz to Back Row | ${moveXyzWithMaterials(Card Name~S1~S2~S3~S4~S5)}` records the card's exact attached material IDs, moves it to the first available listed Spell/Trap Zone, then asks DuelingBook to reattach those cards after its native move sends them to the GY. If DuelingBook rejects an Overlay target in the Spell/Trap Zone, the macro stops with a visible error and leaves the unaccepted materials in the GY.
 
 Tampermonkey checks the repository's built userscript for core updates. League configuration loads independently from the versioned JSON in `config/companion.sample.json`, allowing data changes without reinstalling the script.
+
+## Check a YugiFaux deck
+
+In the Deck Constructor, click **Deck legality** beside the Companion logo and choose your active archetype. The panel updates when you change the deck. Use **⇄** to switch sides, **−** to keep checking in a compact view, or **×** to stop checking and remove the highlights. The checker never edits the deck or blocks saving.
+
+- Main must have 40–50 cards. Extra and Side each allow up to 15.
+- Include every registered card of your active archetype at least once in Main or Extra. A card in Side alone cannot meet this requirement.
+- Count every copy of your selected archetype across all three sections. Add one for each unused Extra and Side slot. This total must reach 30 and strictly exceed the number of other custom cards. Official cards are neutral. Other custom archetypes have no separate package cap.
+- For example, 24 active copies and 6 empty slots make 30. That beats 29 other custom cards and ties 30, which fails.
+- The numbers on search results are league copy limits from 0 to 3. Red borders identify every copy of an over-limit card. Counts combine all sections. Active cards without a separate restriction have a three-copy cap.
+
+**Refresh list** fetches the [public registry](https://raw.githubusercontent.com/xtremetyler/yugifaux-banlist/main/data/banlist.json). The same check runs on opening and every 15 minutes while active. Tampermonkey remembers your archetype choice and a compact public registry. Deck contents stay local and unsaved by the checker.
+
+Unidentified cards, incomplete archetype lists and offline data require review. The checker matches custom picture IDs and unique normalized card names. It pauses during drags or if the editor's Main count disagrees with the rendered cards. Treat the result as advisory and confirm the section counts against DuelingBook, particularly after site updates.
 
 ## For league testers
 

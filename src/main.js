@@ -6,6 +6,7 @@
   let animationPlayer;
   let visualTheme;
   let rarityOverlays;
+  let deckChecker;
   let matchLauncher;
   let tokenMacros;
   let chainMacros;
@@ -33,6 +34,7 @@
     animationPlayer = new AnimationPlayer(diagnostics, () => state.settings);
     visualTheme = new VisualTheme(diagnostics, () => state.settings);
     rarityOverlays = new RarityOverlays(storage, diagnostics, () => state.settings);
+    deckChecker = new DeckChecker(storage, () => state.settings);
     matchLauncher = new MatchLauncher(diagnostics);
     tokenMacros = new TokenMacros(diagnostics, () => state.settings);
     chainMacros = new ChainMacros(diagnostics, () => state.settings);
@@ -71,6 +73,7 @@
         customMacros.close();
         visualTheme.refresh();
         rarityOverlays.refresh();
+        deckChecker.refresh();
         await persistSettings();
         tokenMacros.refresh();
         chainMacros.refresh();
@@ -86,6 +89,7 @@
         await persistSettings();
         visualTheme.refresh();
         rarityOverlays.refresh();
+        deckChecker.refresh();
         tokenMacros.refresh();
         chainMacros.refresh();
         markerTracker.refresh();
@@ -96,6 +100,7 @@
     ui.mount();
     visualTheme.mount();
     await rarityOverlays.mount();
+    deckChecker.mount();
     tokenMacros.mount();
     chainMacros.mount();
     markerTracker.mount();

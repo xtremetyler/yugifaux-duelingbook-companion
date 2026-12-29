@@ -155,7 +155,7 @@
 
     async load() {
       try {
-        const remote = await this.#requestJson(APP.configUrl);
+        const remote = await requestPublicJson(APP.configUrl);
         const result = validateConfig(remote);
         if (!result.valid) throw new Error(result.errors.join(" "));
         await this.storage.set("config-cache", { config: remote, fetchedAt: new Date().toISOString() });
@@ -170,25 +170,26 @@
         return { config: BUNDLED_CONFIG, source: "bundled", fetchedAt: null };
       }
     }
+  }
 
-    #requestJson(url) {
-      return new Promise((resolve, reject) => {
-        GM.xmlHttpRequest({
-          method: "GET",
-          url,
-          timeout: 8000,
-          headers: { Accept: "application/json" },
-          onload: (response) => {
-            if (response.status < 200 || response.status >= 300) return reject(new Error(`HTTP ${response.status}`));
-            try {
-              resolve(JSON.parse(response.responseText));
-            } catch {
-              reject(new Error("Remote configuration is not valid JSON."));
-            }
-          },
-          ontimeout: () => reject(new Error("Configuration request timed out.")),
-          onerror: () => reject(new Error("Configuration request failed."))
-        });
+  function requestPublicJson(url) {
+    return new Promise((resolve, reject) => {
+      GM.xmlHttpRequest({
+        method: "GET",
+        anonymous: true,
+        url,
+        timeout: 8000,
+        headers: { Accept: "application/json" },
+        onload: (response) => {
+          if (response.status < 200 || response.status >= 300) return reject(new Error(`HTTP ${response.status}`));
+          try {
+            resolve(JSON.parse(response.responseText));
+          } catch {
+            reject(new Error("Response is not valid JSON."));
+          }
+        },
+        ontimeout: () => reject(new Error("Public data request timed out.")),
+        onerror: () => reject(new Error("Public data request failed."))
       });
-    }
+    });
   }
