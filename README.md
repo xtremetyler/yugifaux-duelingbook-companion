@@ -12,6 +12,7 @@ The current build:
 - plays the embedded recorded Token summon sound when a supported Token reaches the field, synchronized for installed players with **Mute audio** turned off;
 - adds a compact right-side `CHAIN` menu for visible, player-initiated `⛓️ Chain Link 1` through `⛓️ Chain Link 8` chat declarations;
 - adds an optional live Deck Constructor checker for the Dynamic Limeade List and current YugiFaux deckbuilding rules,
+- displays league overframes automatically on matching custom cards using DuelingBook’s own overframe layer,
 - adds a locally saved 15-rarity Dueling Nexus foil catalog plus No Foil to player-selected cards in the Deck Constructor and their explicitly face-up field copies during duels;
 - adds an opt-in, locally stored Custom DB-compatible macro editor and right-side `MACROS` menu with categories, variables, waits, messages, and an allowlisted set of player-triggered duel functions;
 - extends those functions with Attack/Defense Special Summons from the hand using an interactive zone chooser, a DuelingBook-chosen zone, or an ordered list of preferred zones;
@@ -33,7 +34,7 @@ The current build:
 - resolves Iris's excavation visually by sending three reflected card backs toward the hand, GY, and face-down banishment;
 - stages a psychedelic concert entrance with rising notes, equalizer bars, spotlights, and beat pulses for `Sgt. Pepper's Lonely Hearts Club Band`;
 - includes animation, mute, reduced-motion, diagnostics, and emergency-disable controls;
-- does not read cookies or transmit account, deck, duel, or card-selection data; it loads only its public configuration, league registry and static presentation assets from their documented hosts. Token summons require player confirmation and player-selected native zones, while Chain messages use DuelingBook's visible chat input. Opt-in custom macros can inspect the current player's own duel arrays and call DuelingBook's native sender only with fixed, allowlisted actions initiated by the player.
+- keeps credentials, deck lists and duel logs local. The Companion loads public configuration, the league registry, the overframe manifest and static assets. Individual artwork requests can identify the depicted card to the image host. Token summons require player confirmation and player-selected native zones, while Chain messages use DuelingBook's visible chat input. Opt-in custom macros can inspect the current player's own duel arrays and call DuelingBook's native sender only with fixed, allowlisted actions initiated by the player.
 
 ## Install the proof of concept
 
@@ -62,6 +63,14 @@ Experimental Xyz move example:
 - `Move Xyz to Back Row | ${moveXyzWithMaterials(Card Name~S1~S2~S3~S4~S5)}` records the card's exact attached material IDs, moves it to the first available listed Spell/Trap Zone, then asks DuelingBook to reattach those cards after its native move sends them to the GY. If DuelingBook rejects an Overlay target in the Spell/Trap Zone, the macro stops with a visible error and leaves the unaccepted materials in the GY.
 
 Tampermonkey checks the repository's built userscript for core updates. League configuration loads independently from the versioned JSON in `config/companion.sample.json`, allowing data changes without reinstalling the script.
+
+## Custom overframes
+
+**YF → Custom overframes** is on by default. Try [Polyflora Hexbloom](https://www.duelingbook.com/card?id=5945201) in the Deck Constructor. Its custom frame appears automatically on matching card fronts in the editor, in the custom card view and on explicitly face-up field cards. The artwork sits below DuelingBook’s name, stars, icons, effects, scale numbers and stats. Your rarity settings remain independent.
+
+The Companion checks the [overframe manifest](https://xtremetyler.github.io/yugifaux-banlist/overframes/manifest.json) on startup and every 15 minutes while enabled. Choose **Check league data** for an immediate refresh. The panel shows the number of mappings and whether the list is live or cached. If the manifest is unreachable, the last valid copy stays available. Missing art, unidentified cards and cards with their own native overframe keep DuelingBook’s appearance. Switch the setting off to restore all native frames.
+
+League maintainers can [add cards and revise artwork](https://github.com/xtremetyler/yugifaux-banlist/tree/main/overframes) without a userscript update. The browser loads each matched image from GitHub Pages on demand. Its public filename can include the card ID.
 
 ## Check a YugiFaux deck
 

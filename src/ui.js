@@ -209,6 +209,7 @@
         this.#checkbox("Mute audio", "muted", settings.muted),
         this.#checkbox("YugiFaux visual theme", "visualThemeEnabled", settings.visualThemeEnabled),
         this.#checkbox("Rarity overlays enabled", "rarityOverlaysEnabled", settings.rarityOverlaysEnabled),
+        this.#checkbox("Custom overframes", "customOverframesEnabled", settings.customOverframesEnabled),
         this.#checkbox("Reduced motion", "reducedMotion", settings.reducedMotion),
         this.#checkbox("Custom macros enabled", "customMacrosEnabled", settings.customMacrosEnabled),
         this.#checkbox("Diagnostics", "diagnosticsEnabled", settings.diagnosticsEnabled)
@@ -270,8 +271,9 @@
 
     refresh() {
       if (!this.status) return;
-      const { configState, settings } = this.getState();
+      const { configState, settings, overframeStatus } = this.getState();
       this.status.textContent = `Core ${APP.version} • Data ${configState?.config?.dataVersion ?? "loading"} • ${configState?.source ?? "loading"} • ${settings.enabled ? "active" : "disabled"}`;
+      if (overframeStatus && settings.enabled && settings.customOverframesEnabled) this.status.append(` • Overframes ${overframeStatus}`);
       for (const input of document.querySelectorAll(`#${APP.ids.panel} input[data-setting]`)) {
         input.checked = Boolean(settings[input.dataset.setting]);
       }

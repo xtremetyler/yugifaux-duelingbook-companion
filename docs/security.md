@@ -17,8 +17,9 @@
 | Credential leakage | No cookie, password, token, WebSocket, or login-form access. Diagnostics drop credential-like keys. |
 | Hidden-information advantage | The passive observer reads visible duel-log text and the renderer's `public_log` field only. It never reads `private_log`. Opt-in custom macros may read the current player's own DuelingBook arrays to locate named cards, but never opponent hidden-zone arrays. |
 | Rarity on hidden cards | Duel rarity rendering scans only field DOM cards and requires DuelingBook's explicit `face_down === false` state. All other duel cardfronts are actively stripped of rarity layers and artwork filters. |
+| Overframes | Match custom IDs on visible card fronts. On the duel field the native face-down flag must explicitly be false. A conflicting picture ID or a native overframe blocks the substitution. Only versioned raster images under the league’s GitHub Pages overframes directory are allowed. |
 | Accidental gameplay action | No page-function replacement or raw user-defined socket payloads. Custom functions run only from a player-clicked macro, and action/play names come from an internal allowlist. Host creation and Token recipes retain explicit review flows. |
-| Network exfiltration | Userscript requests are limited to public configuration, the league card registry and static presentation assets from documented hosts. No account, deck, duel, chat, or rarity-selection data is uploaded. |
+| Network exfiltration | Userscript requests are limited to public configuration, the league card registry, the public overframe manifest and static assets. The image host can see the requested artwork filename, including the card ID. The Companion does not upload deck lists, account identifiers, duel details, chat or rarity choices to the host. |
 | UI obstruction | Overlay uses `pointer-events: none`, has a bounded duration, and can be removed by emergency disable. |
 | Host/config outage | Last valid config is cached; otherwise bundled defaults load. DuelingBook does not depend on either. |
 | Duplicate presentation | Existing lines are seeded and normalized line occurrences are deduplicated. Once-per-duel rules add a second guard. |
@@ -34,6 +35,7 @@ Stored locally through Tampermonkey:
 
 - companion enable/mute/reduced-motion/diagnostics settings;
 - the selected active archetype ID and the last valid public card registry with only the fields needed for legality checks,
+- the last valid public overframe manifest and the custom overframe preference,
 - Deck Constructor rarity selections keyed by rendered public card name;
 - the custom-macro enable setting and player-authored macro definition text;
 - the last valid public configuration and its fetch time.

@@ -6,6 +6,7 @@
   let animationPlayer;
   let visualTheme;
   let rarityOverlays;
+  let overframes;
   let deckChecker;
   let matchLauncher;
   let tokenMacros;
@@ -34,6 +35,10 @@
     animationPlayer = new AnimationPlayer(diagnostics, () => state.settings);
     visualTheme = new VisualTheme(diagnostics, () => state.settings);
     rarityOverlays = new RarityOverlays(storage, diagnostics, () => state.settings);
+    overframes = new CustomOverframes(storage, diagnostics, () => state.settings, (status) => {
+      state.overframeStatus = status;
+      ui?.refresh();
+    });
     deckChecker = new DeckChecker(storage, () => state.settings);
     matchLauncher = new MatchLauncher(diagnostics);
     tokenMacros = new TokenMacros(diagnostics, () => state.settings);
@@ -61,10 +66,14 @@
           : `Test Player declared the effect of ${cardName}`;
         handlePublicEvent({ type: eventType, text });
       },
-      reloadConfig,
+      reloadConfig() {
+        void overframes.reload();
+        return reloadConfig();
+      },
       async emergencyDisable() {
         state.settings.enabled = false;
         state.settings.animationsEnabled = false;
+        overframes.refresh();
         document.getElementById(APP.ids.overlay)?.remove();
         matchLauncher.close();
         tokenMacros.close();
@@ -84,6 +93,7 @@
       },
       async updateSetting(key, value) {
         state.settings[key] = value;
+        overframes.refresh();
         if (key === "diagnosticsEnabled") diagnostics.setEnabled(value);
         if (key === "enabled" && !value) document.getElementById(APP.ids.overlay)?.remove();
         await persistSettings();
@@ -98,6 +108,7 @@
       }
     });
     ui.mount();
+    overframes.refresh();
     visualTheme.mount();
     await rarityOverlays.mount();
     deckChecker.mount();

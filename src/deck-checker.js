@@ -1,3 +1,8 @@
+  function customPictureId(front) {
+    const pic = front.querySelector("img.pic, .pic img")?.src ?? "";
+    return pic.match(/^https:\/\/images\.duelingbook\.com\/custom-pics\/\d+\/(\d+)\.(?:jpg|webp|png)(?:[?#]|$)/i)?.[1];
+  }
+
   // Only inspect the player's visible Deck Constructor. Search hits and preview clones
   // can carry the same names as real copies and must never contribute to the counts.
   function readDeckCard(element) {
@@ -12,9 +17,7 @@
       } catch {}
     }
     // A duel instance ID is not a catalogue ID. Custom picture paths carry the latter.
-    const pic = front.querySelector("img.pic, .pic img")?.src ?? "";
-    const customId = pic.match(/^https:\/\/images\.duelingbook\.com\/custom-pics\/\d+\/(\d+)\.(?:jpg|webp|png)(?:[?#]|$)/i)?.[1];
-    const dbId = customId ?? front.dataset.duelingbookId ?? "";
+    const dbId = customPictureId(front) ?? front.dataset.duelingbookId ?? "";
     return { name, dbId, element };
   }
 

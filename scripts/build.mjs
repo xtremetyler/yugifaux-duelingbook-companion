@@ -13,6 +13,7 @@ const sources = [
   "src/config.js",
   "src/deck-rules.js",
   "src/deck-checker.js",
+  "src/overframes.js",
   "src/event-observer.js",
   "src/animation-player.js",
   "src/match-launcher.js",
