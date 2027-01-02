@@ -3,7 +3,7 @@
 
   const APP = Object.freeze({
     name: "YugiFaux Companion",
-    version: "0.22.0",
+    version: "0.22.1",
     overframeManifestUrl: "https://raw.githubusercontent.com/xtremetyler/yugifaux-banlist/main/overframes/manifest.json",
     deckRegistryUrl: "https://raw.githubusercontent.com/xtremetyler/yugifaux-banlist/main/data/banlist.json",
     configUrl: "https://raw.githubusercontent.com/xtremetyler/yugifaux-duelingbook-companion/main/config/companion.sample.json",

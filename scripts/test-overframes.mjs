@@ -130,4 +130,64 @@ assert.equal(frames.entries.size, 0);
 assert.equal(statuses.at(-1), "off");
 assert.equal(Object.keys(cache.values().next().value.cards).length, 0);
 assert.equal(requests.length, 0);
-console.log("Overframe manifest, identity, face-up, cache and disable tests passed.");
+
+// A saved list should render while the live request is still outstanding.
+const tick = () => new Promise(setImmediate);
+const saved = manifest({ 123: entry });
+const revised = manifest({ 123: { imageUrl: root + "card-123_v3.webp", revision: 3 } });
+function startWith(get, set = async () => {}) {
+  settings.enabled = true;
+  const instance = new Overframes({ get, set }, { info() {} }, () => settings, (status) => statuses.push(status));
+  instance.refresh();
+  assert.equal(requests.length, 1);
+  return instance;
+}
+const warm = startWith(async () => saved);
+await tick();
+assert.equal(warm.entries.get("123").revision, 2);
+assert.equal(statuses.at(-1), "1 · cached");
+respond(revised);
+await tick();
+assert.equal(warm.entries.get("123").revision, 3);
+assert.equal(statuses.at(-1), "1 · live");
+
+// A late storage read cannot undo a removal, a newer revision or a disable.
+for (const live of [manifest({}), revised]) {
+  let finishRead, finishWrite;
+  const late = startWith(
+    () => new Promise((resolve) => { finishRead = resolve; }),
+    () => new Promise((resolve) => { finishWrite = resolve; })
+  );
+  respond(live);
+  await tick();
+  const expected = live.cards[123]?.revision;
+  assert.equal(late.entries.get("123")?.revision, expected, "render before writing to storage");
+  finishRead(saved);
+  await tick();
+  assert.equal(late.entries.get("123")?.revision, expected);
+  assert.match(statuses.at(-1), /live/);
+  finishWrite();
+}
+let finishRead;
+const stopped = startWith(() => new Promise((resolve) => { finishRead = resolve; }));
+settings.enabled = false;
+stopped.refresh();
+finishRead(saved);
+respond(revised);
+await tick();
+assert.equal(stopped.entries.size, 0);
+assert.equal(statuses.at(-1), "off");
+
+const invalid = startWith(async () => manifest({ 123: { ...entry, revision: 0 } }));
+await tick();
+assert.equal(invalid.entries.size, 0);
+respond(null);
+await tick();
+assert.equal(statuses.at(-1), "unavailable");
+const offline = startWith(async () => saved);
+respond(null);
+await tick();
+assert.equal(offline.entries.get("123").revision, 2);
+assert.equal(statuses.at(-1), "1 · cached");
+assert.equal(requests.length, 0);
+console.log("Overframe manifest, identity, face-up, cache, startup races and disable tests passed.");

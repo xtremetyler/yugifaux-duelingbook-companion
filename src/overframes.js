@@ -88,7 +88,7 @@
       if (enabled === this.active) return;
       this.active = enabled;
       if (enabled) {
-        void this.reload();
+        void this.reload({ warmStart: true });
         this.refreshTimer = setInterval(() => this.reload(), 15 * 60 * 1000);
       } else {
         this.generation++;
@@ -98,29 +98,41 @@
       }
     }
 
-    async reload() {
+    async #readCache() {
+      try {
+        return parseOverframeManifest(await this.storage.get(OVERFRAME_CACHE_KEY, null));
+      } catch {
+        return null;
+      }
+    }
+
+    async reload({ warmStart = false } = {}) {
       if (!this.active) return;
       const generation = ++this.generation;
       this.onStatus("checking");
-      let entries, source = "live";
+      // Start both reads together on activation. A live result (even an empty
+      // map), a newer refresh or disabling the feature supersedes this cache.
+      let entries, payload, source = "live";
+      const cached = warmStart ? this.#readCache() : null;
+      cached?.then((snapshot) => {
+        if (!snapshot || entries || generation !== this.generation) return;
+        this.#use(snapshot);
+        this.onStatus(`${snapshot.size} · cached`);
+      });
       try {
-        const payload = await requestPublicJson(APP.overframeManifestUrl);
+        payload = await requestPublicJson(APP.overframeManifestUrl);
         entries = parseOverframeManifest(payload);
-        if (generation !== this.generation) return;
-        await this.storage.set(OVERFRAME_CACHE_KEY, payload).catch(() => {});
       } catch {
-        try {
-          entries = parseOverframeManifest(await this.storage.get(OVERFRAME_CACHE_KEY, null));
-          source = "cached";
-        } catch {
-          entries = this.entries;
-          source = entries.size ? "cached" : "unavailable";
-        }
+        entries = await (cached ?? this.#readCache());
+        source = (entries || this.entries.size) ? "cached" : "unavailable";
+        entries ??= this.entries;
       }
       if (generation !== this.generation) return;
-      this.#use(entries);
+      // Reuse the initial scan if a network failure left the same snapshot active.
+      if (!warmStart || entries !== this.entries) this.#use(entries);
       this.onStatus(source === "unavailable" ? source : `${entries.size} · ${source}`);
       this.diagnostics.info("overframes", "Manifest checked", { source, count: entries.size });
+      if (source === "live") await this.storage.set(OVERFRAME_CACHE_KEY, payload).catch(() => {});
     }
 
     #use(entries) {
