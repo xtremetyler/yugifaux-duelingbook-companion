@@ -66,6 +66,8 @@ Tampermonkey checks the repository's built userscript for core updates. League c
 
 ## Custom overframes
 
+Link overframes like [Iris the Radiant](https://www.duelingbook.com/card?id=5991157) supply their own arrow graphics. While the artwork is visible, the Companion hides DuelingBook’s duplicate arrows and restores the divider and **LINK-** label beside the native rating. Include the correct arrows in new Link artwork and leave the divider and stats blank.
+
 **YF → Custom overframes** is on by default. Try [Polyflora Hexbloom](https://www.duelingbook.com/card?id=5945201) in the Deck Constructor. Its custom frame appears automatically on matching card fronts in the editor, in the custom card view and on explicitly face-up field cards. The artwork sits below DuelingBook’s name, stars, icons, effects, scale numbers and stats.
 
 Every YugiFaux overframe automatically gives the card name a rainbow shimmer, including cards with **No Foil** selected. Shimmer takes precedence over rarity lettering while the frame is visible. Your foil selection stays saved and the other rarity effects still apply. Turn off **Custom overframes** to restore the usual name style. If your device requests reduced motion, the rainbow stays still.

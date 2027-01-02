@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YugiFaux DuelingBook Companion (Phase 1 POC)
 // @namespace    https://github.com/xtremetyler/yugifaux-duelingbook-companion
-// @version      0.23.0
+// @version      0.23.1
 // @description  Player-controlled YugiFaux presentation proof of concept for DuelingBook.
 // @author       YugiFaux
 // @license      MIT
@@ -23,7 +23,7 @@
 
   const APP = Object.freeze({
     name: "YugiFaux Companion",
-    version: "0.23.0",
+    version: "0.23.1",
     overframeManifestUrl: "https://raw.githubusercontent.com/xtremetyler/yugifaux-banlist/main/overframes/manifest.json",
     deckRegistryUrl: "https://raw.githubusercontent.com/xtremetyler/yugifaux-banlist/main/data/banlist.json",
     configUrl: "https://raw.githubusercontent.com/xtremetyler/yugifaux-duelingbook-companion/main/config/companion.sample.json",
@@ -1476,7 +1476,23 @@
   // Follow the loaded image marker so a reused front immediately regains its
   // normal rarity lettering when the custom frame is removed.
   const OVERFRAME_NAMES = `:is(${OVERFRAME_FRONTS}) .cardfront_content img.overframe[data-yf-overframe] ~ :is(.name_txt,.name2_txt)`;
-  const OVERFRAME_NAME_STYLE = `
+  const LINK_OVERFRAME = `:is(${OVERFRAME_FRONTS}) .cardfront_content img.card_color[src*="/card/link_front"] ~ img.overframe[data-yf-overframe]`;
+  const OVERFRAME_STYLE = `
+    /* Our Link art includes the arrows. DB prints the divider and LINK-
+       on the underlying frame and supplies the numeric rating separately. */
+    ${LINK_OVERFRAME} ~ :is(.black_arrow,.red_arrow) {
+      visibility: hidden !important;
+    }
+    ${LINK_OVERFRAME} ~ .monster_line {
+      display: block !important;
+    }
+    ${LINK_OVERFRAME} ~ .link_txt::before {
+      content: "LINK-";
+      letter-spacing: -2.5px;
+      margin-right: 6px;
+      -webkit-text-stroke: .8px;
+    }
+
     /* Animate only the highlight, even over a rarity's !important background. */
     @property --yf-overframe-glint {
       syntax: "<percentage>";
@@ -1659,10 +1675,10 @@
         this.assets.delete(id);
       }
       if (entries.size) {
-        if (!this.nameStyle) {
-          this.nameStyle = document.createElement("style");
-          this.nameStyle.textContent = OVERFRAME_NAME_STYLE;
-          document.head.append(this.nameStyle);
+        if (!this.overframeStyle) {
+          this.overframeStyle = document.createElement("style");
+          this.overframeStyle.textContent = OVERFRAME_STYLE;
+          document.head.append(this.overframeStyle);
         }
         this.observer.observe(document.body, {
           subtree: true, childList: true, attributes: true,
@@ -1671,8 +1687,8 @@
         // DuelingBook can replace jQuery metadata without changing an HTML attribute.
         this.poll = setInterval(() => this.#queue(), 750);
       } else {
-        this.nameStyle?.remove();
-        this.nameStyle = null;
+        this.overframeStyle?.remove();
+        this.overframeStyle = null;
       }
       this.#scan();
     }

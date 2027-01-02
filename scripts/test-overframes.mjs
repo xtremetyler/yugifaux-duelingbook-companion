@@ -120,10 +120,15 @@ await new Promise(setImmediate);
 assert.equal(frames.entries.get("123").revision, 2);
 assert.match(statuses.at(-1), /live/);
 assert.equal(styles.size, 1);
-const [nameStyle] = styles;
-assert.ok(nameStyle.textContent.includes("img.overframe[data-yf-overframe] ~ :is(.name_txt,.name2_txt)"));
-assert.match(nameStyle.textContent, /animation: yf-overframe-shimmer/);
-assert.match(nameStyle.textContent, /prefers-reduced-motion: reduce/);
+const [overframeStyle] = styles;
+const css = overframeStyle.textContent.replace(/\s+/g, " ");
+assert.ok(css.includes("img.overframe[data-yf-overframe] ~ :is(.name_txt,.name2_txt)"));
+assert.match(css, /animation: yf-overframe-shimmer/);
+assert.match(css, /prefers-reduced-motion: reduce/);
+const link = 'img.card_color[src*="/card/link_front"] ~ img.overframe[data-yf-overframe] ~ ';
+assert.ok(css.includes(link + ":is(.black_arrow,.red_arrow) { visibility: hidden !important;"));
+assert.ok(css.includes(link + ".monster_line { display: block !important;"));
+assert.ok(css.includes(link + '.link_txt::before { content: "LINK-";'));
 for (const bad of [null, manifest({ 123: { ...entry, revision: 0 } })]) {
   const reload = frames.reload();
   respond(bad);
@@ -132,7 +137,7 @@ for (const bad of [null, manifest({ 123: { ...entry, revision: 0 } })]) {
   assert.match(statuses.at(-1), /cached/);
 }
 assert.equal(styles.size, 1);
-assert.ok(styles.has(nameStyle), "reuse the name style while refreshing");
+assert.ok(styles.has(overframeStyle), "reuse the overframe style while refreshing");
 const remove = frames.reload();
 respond(manifest({}));
 await remove;

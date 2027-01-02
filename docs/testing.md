@@ -99,3 +99,9 @@ Use two consenting accounts with version 0.12.0 or newer in an unrated Custom Ca
 3. Turn off **Custom overframes** and confirm the selected rarity lettering returns. Turn it back on and hover an unlisted card. Check that the reused preview has no overframe shimmer.
 4. Check a shared card link and a face-up field copy. Flip the field card face-down and confirm the overframe and shimmer disappear together.
 5. With reduced motion enabled, confirm the overframe name keeps its rainbow colors without the moving highlight.
+
+## Link overframes
+
+1. Open [Iris the Radiant](https://www.duelingbook.com/card?id=5991157) with **Custom overframes** on. Check for only the painted arrows, with left and right lit and the upper right dark. Confirm the divider clears the effect and the stats show ATK 1550 and LINK-2.
+2. Disable overframes, then enable them with the artwork request blocked. In both cases check that DuelingBook’s arrows and printed label return without duplicates.
+3. In the Deck Constructor, hover Iris and then an unlisted Link monster. Confirm the second card has its usual arrows, label and rating.
