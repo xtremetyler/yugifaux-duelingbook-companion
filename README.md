@@ -66,7 +66,9 @@ Tampermonkey checks the repository's built userscript for core updates. League c
 
 ## Custom overframes
 
-**YF → Custom overframes** is on by default. Try [Polyflora Hexbloom](https://www.duelingbook.com/card?id=5945201) in the Deck Constructor. Its custom frame appears automatically on matching card fronts in the editor, in the custom card view and on explicitly face-up field cards. The artwork sits below DuelingBook’s name, stars, icons, effects, scale numbers and stats. Your rarity settings remain independent.
+**YF → Custom overframes** is on by default. Try [Polyflora Hexbloom](https://www.duelingbook.com/card?id=5945201) in the Deck Constructor. Its custom frame appears automatically on matching card fronts in the editor, in the custom card view and on explicitly face-up field cards. The artwork sits below DuelingBook’s name, stars, icons, effects, scale numbers and stats.
+
+Every YugiFaux overframe automatically gives the card name a rainbow shimmer, including cards with **No Foil** selected. Shimmer takes precedence over rarity lettering while the frame is visible. Your foil selection stays saved and the other rarity effects still apply. Turn off **Custom overframes** to restore the usual name style. If your device requests reduced motion, the rainbow stays still.
 
 When you start the Companion or turn overframes on, it can show matching cards from the last saved [overframe manifest](https://xtremetyler.github.io/yugifaux-banlist/overframes/manifest.json) while it checks for updates. The live list replaces that copy as soon as it arrives. The Companion checks again every 15 minutes while enabled. Choose **Check league data** for an immediate refresh. The panel shows the number of mappings and whether the list is live or cached. If the manifest is unreachable, the last valid copy stays available. Missing art, unidentified cards and cards with their own native overframe keep DuelingBook’s appearance. Switch the setting off to restore all native frames.
 

@@ -91,3 +91,11 @@ Use two consenting accounts with version 0.12.0 or newer in an unrated Custom Ca
 8. Enter a consenting unrated duel, summon a rarity-assigned card face-up, and confirm the treatment follows its Attack/Defense rotation without blocking its native menu.
 9. Set that card face-down and confirm the treatment disappears immediately; flip it face-up and confirm it returns.
 10. Confirm assigned cards in either player's hand, Deck, Extra Deck, face-down field zones, or other hidden locations never receive a rarity layer.
+
+# Custom overframe names
+
+1. With **Custom overframes** on, hover Saki, Monk Specialist and then Wandering Collector from the Dungeon Dark. Confirm a highlight crosses each rainbow name. Repeat the swap and check that the last letters stay clear of the attribute icon.
+2. Try **No Foil**, **Secret Rare**, **Prismatic Rare** and **Gold Rare**. Confirm the name keeps shimmering, each selected foil still applies, and the effect text, scales and stats retain their native styles.
+3. Turn off **Custom overframes** and confirm the selected rarity lettering returns. Turn it back on and hover an unlisted card. Check that the reused preview has no overframe shimmer.
+4. Check a shared card link and a face-up field copy. Flip the field card face-down and confirm the overframe and shimmer disappear together.
+5. With reduced motion enabled, confirm the overframe name keeps its rainbow colors without the moving highlight.

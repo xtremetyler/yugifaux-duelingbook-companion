@@ -77,8 +77,16 @@ for (const value of [false, 0, "false", "0"]) assert.equal(isExplicitlyFalse(val
 for (const value of [true, 1, "true", "1", undefined, null, "", "FALSE", " 0", [], {}]) {
   assert.equal(isExplicitlyFalse(value), false);
 }
-// Use the real request helper and an empty page to test refresh and cancellation
-// independently from card rendering.
+// Track the shared title stylesheet across manifest changes on an empty page.
+const styles = new Set();
+const document = {
+  querySelectorAll: () => [],
+  head: { append(style) { styles.add(style); } },
+  createElement(tag) {
+    assert.equal(tag, "style");
+    return { remove() { styles.delete(this); } };
+  }
+};
 const config = await readFile(new URL("../src/config.js", import.meta.url), "utf8");
 const requests = [];
 const cache = new Map();
@@ -89,7 +97,7 @@ const Overframes = vm.runInNewContext(`${config}\n${source}\nCustomOverframes`, 
   APP: { overframeManifestUrl: manifestUrl },
   GM: { xmlHttpRequest(options) { requests.push(options); } },
   MutationObserver: class { observe() {} disconnect() {} },
-  document: { querySelectorAll: () => [] },
+  document,
   setInterval() {}, clearInterval() {}
 });
 const frames = new Overframes({
@@ -106,10 +114,16 @@ function respond(data) {
   else request.onload({ status: 200, responseText: JSON.stringify(data) });
 }
 frames.refresh();
+assert.equal(styles.size, 0);
 respond(manifest({ 123: entry }));
 await new Promise(setImmediate);
 assert.equal(frames.entries.get("123").revision, 2);
 assert.match(statuses.at(-1), /live/);
+assert.equal(styles.size, 1);
+const [nameStyle] = styles;
+assert.ok(nameStyle.textContent.includes("img.overframe[data-yf-overframe] ~ :is(.name_txt,.name2_txt)"));
+assert.match(nameStyle.textContent, /animation: yf-overframe-shimmer/);
+assert.match(nameStyle.textContent, /prefers-reduced-motion: reduce/);
 for (const bad of [null, manifest({ 123: { ...entry, revision: 0 } })]) {
   const reload = frames.reload();
   respond(bad);
@@ -117,10 +131,13 @@ for (const bad of [null, manifest({ 123: { ...entry, revision: 0 } })]) {
   assert.equal(frames.entries.get("123").revision, 2);
   assert.match(statuses.at(-1), /cached/);
 }
+assert.equal(styles.size, 1);
+assert.ok(styles.has(nameStyle), "reuse the name style while refreshing");
 const remove = frames.reload();
 respond(manifest({}));
 await remove;
 assert.equal(frames.entries.size, 0);
+assert.equal(styles.size, 0);
 const pending = frames.reload();
 settings.enabled = false;
 frames.refresh();
@@ -146,10 +163,16 @@ const warm = startWith(async () => saved);
 await tick();
 assert.equal(warm.entries.get("123").revision, 2);
 assert.equal(statuses.at(-1), "1 · cached");
+assert.equal(styles.size, 1);
 respond(revised);
 await tick();
 assert.equal(warm.entries.get("123").revision, 3);
 assert.equal(statuses.at(-1), "1 · live");
+assert.equal(styles.size, 1);
+settings.customOverframesEnabled = false;
+warm.refresh();
+assert.equal(styles.size, 0);
+settings.customOverframesEnabled = true;
 
 // A late storage read cannot undo a removal, a newer revision or a disable.
 for (const live of [manifest({}), revised]) {
@@ -190,4 +213,4 @@ await tick();
 assert.equal(offline.entries.get("123").revision, 2);
 assert.equal(statuses.at(-1), "1 · cached");
 assert.equal(requests.length, 0);
-console.log("Overframe manifest, identity, face-up, cache, startup races and disable tests passed.");
+console.log("Overframe manifest, identity, face-up, shimmer, cache, startup races and disable tests passed.");

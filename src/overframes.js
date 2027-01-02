@@ -6,6 +6,52 @@
   const OVERFRAME_FRONTS = "#deck_constructor .cardfront, #duel #field .card .cardfront, #custom_cards .cardfront" +
     (typeof location !== "undefined" && /^\/card\/?$/.test(location.pathname) ? ", .cardfront:not(#duel *)" : "");
 
+  // Follow the loaded image marker so a reused front immediately regains its
+  // normal rarity lettering when the custom frame is removed.
+  const OVERFRAME_NAMES = `:is(${OVERFRAME_FRONTS}) .cardfront_content img.overframe[data-yf-overframe] ~ :is(.name_txt,.name2_txt)`;
+  const OVERFRAME_NAME_STYLE = `
+    /* Animate only the highlight, even over a rarity's !important background. */
+    @property --yf-overframe-glint {
+      syntax: "<percentage>";
+      inherits: false;
+      initial-value: 100%;
+    }
+    @keyframes yf-overframe-shimmer {
+      0%, 16% { --yf-overframe-glint: 100%; }
+      69%, 100% { --yf-overframe-glint: 0%; }
+    }
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      /* DB resets scaleX to 1 to measure each new name. Only extend the
+         gradient to the full text width after DB has fitted a long name. */
+      ${OVERFRAME_NAMES}[style*="scaleX(0."] {
+        width: max-content !important;
+      }
+      ${OVERFRAME_NAMES} {
+        color: #fff2c7 !important;
+        background-image:
+          linear-gradient(112deg, transparent 40%, rgba(255,255,255,.05) 44%, rgba(255,255,255,.84) 49%,
+            rgba(255,255,255,.13) 51%, rgba(255,255,255,.62) 52%, transparent 57%),
+          linear-gradient(175deg, transparent 20%, rgba(255,255,255,.4) 39%, rgba(255,255,255,.08) 50%,
+            rgba(107,58,114,.09) 68%, rgba(255,255,255,.42) 82%),
+          linear-gradient(99deg, #ffad92 0%, #ffb6ab 8%, #ffabd4 16%, #dfadf8 23%, #afbfff 30%, #fed8bc 40%,
+            #fff490 49%, #dbff9d 57%, #9effc6 68%, #80f8f5 78%, #8dd8ff 88%, #c9afff 100%) !important;
+        background-size: 285% 100%, 100% 100%, 100% 100% !important;
+        background-repeat: no-repeat !important;
+        background-position: var(--yf-overframe-glint, 100%) 50%, center, center !important;
+        background-clip: text !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        -webkit-text-stroke: .95px #170e20;
+        text-shadow: none !important;
+        filter: drop-shadow(0 1.4px .35px #130918) drop-shadow(0 .5px 1.1px #1a0a1c);
+        animation: yf-overframe-shimmer 5.8s linear infinite !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ${OVERFRAME_NAMES} { animation: none !important; }
+      }
+    }
+  `;
+
   function parseOverframeManifest(payload) {
     if (payload?.schemaVersion !== 1 || !payload.cards ||
         typeof payload.cards !== "object" || Array.isArray(payload.cards)) {
@@ -146,12 +192,20 @@
         this.assets.delete(id);
       }
       if (entries.size) {
+        if (!this.nameStyle) {
+          this.nameStyle = document.createElement("style");
+          this.nameStyle.textContent = OVERFRAME_NAME_STYLE;
+          document.head.append(this.nameStyle);
+        }
         this.observer.observe(document.body, {
           subtree: true, childList: true, attributes: true,
           attributeFilter: ["src", "class", "style", "hidden", "data-face-down", "data-custom", "data-duelingbook-id", "data-overframe"]
         });
         // DuelingBook can replace jQuery metadata without changing an HTML attribute.
         this.poll = setInterval(() => this.#queue(), 750);
+      } else {
+        this.nameStyle?.remove();
+        this.nameStyle = null;
       }
       this.#scan();
     }
